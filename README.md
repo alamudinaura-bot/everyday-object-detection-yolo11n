@@ -3,16 +3,17 @@
 Prototipe deteksi objek ringan (*lightweight*) untuk mengenali 3 barang pribadi yang sering hilang atau tercecer: **`charging_cable`**, **`eyeglasses`**, dan **`key`**. Model dilatih menggunakan `yolo11n.pt` (Ultralytics) dengan fokus pada keseimbangan antara ukuran model kecil, kecepatan inferensi tinggi, dan alur kerja *end-to-end* yang rapi.
 
 ### Highlight
-* **Ukuran model ringan:** `weights/best.pt` (~5,5 MB)
+* **Ukuran model ringan:** `best.pt` (~5,5 MB)
 * **Inferensi cepat:** `3.5 ms` per gambar saat validasi akhir `train-3` (`6.3 ms` pada evaluasi ulang `val-3`) di GPU Tesla T4
 * **Performa keseluruhan (`best.pt`):** mAP50 **`0.788`** (`0.789` di `val-3`) dan mAP50-95 **`0.444`**
 
-![Contoh Prediksi Validasi](assets/val_batch0_pred.jpg)
+![Contoh Prediksi Validasi](val_batch0_pred.jpg)
 
 ---
 
 ## Dataset & Konfigurasi Training
 
+* **Sumber dataset:** Roboflow
 * **Kelas (3):** `charging_cable`, `eyeglasses`, `key`
 * **Jumlah data:** 189 gambar *train* dan 54 gambar *val* (57 *instance* total, 0 *background images*)
 * **Model dasar:** `yolo11n.pt`
@@ -40,14 +41,18 @@ Hasil evaluasi akhir pada split validasi (`train-3`):
 
 ### Visualisasi Evaluasi
 
-**Kurva Loss & Metrik per Epoch**
-![Results](assets/results.svg)
+**Perbandingan Label Asli (Ground Truth)**
+![Ground Truth Validasi](val_batch0_labels.jpg)
 
-**Confusion Matrix (Normalized)**
-![Confusion Matrix](assets/confusion_matrix_normalized.svg)
+**Kurva Loss & Metrik per Epoch**
+![Results](results.svg)
+
+**Confusion Matrix (Normalized & Jumlah)**
+![Confusion Matrix Normalized](confusion_matrix_normalized.svg)
+![Confusion Matrix](confusion_matrix.svg)
 
 **Kurva F1**
-![F1 Curve](assets/BoxF1_curve.svg)
+![F1 Curve](BoxF1_curve.svg)
 
 ---
 
@@ -73,16 +78,15 @@ Hasil evaluasi akhir pada split validasi (`train-3`):
 
 ```text
 everyday-object-detection-yolo11n/
-├── notebooks/
-│   └── Group1_FineTuning_YOLO11_fixed      
-├── weights/
-│   └── best.pt                     
-├── assets/
-│   ├── val_batch0_pred.jpg         
-│   ├── results.svg                
-│   ├── confusion_matrix_normalized.svg
-│   └── BoxF1_curve.svg
-├── requirements.txt
+├── Group1_FineTuning_YOLO11_fixed.ipynb  # Notebook training & evaluasi
+├── best.pt                               # Bobot model terbaik (epoch 95, ~5,5 MB)
+├── val_batch0_pred.jpg                   # Contoh hasil prediksi validasi
+├── val_batch0_labels.jpg                 # Label asli batch validasi
+├── results.svg                           # Kurva loss & mAP
+├── confusion_matrix_normalized.svg       # Confusion matrix (proporsi)
+├── confusion_matrix.svg                  # Confusion matrix (jumlah)
+├── BoxF1_curve.svg                       # Kurva F1
+├── requirements.txt                      # Dependensi utama
 └── README.md
 ```
 
@@ -97,6 +101,6 @@ pip install -r requirements.txt
 ```python
 from ultralytics import YOLO
 
-model = YOLO("weights/best.pt")
+model = YOLO("best.pt")
 results = model.predict(source="path/ke/gambar.jpg", save=True)
 ```
